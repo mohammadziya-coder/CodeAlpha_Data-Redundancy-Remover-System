@@ -12,13 +12,19 @@ const normalizeData = (data) => {
   const normalizedObj = {};
   
   sortedKeys.forEach(key => {
-    // Optionally convert to lowercase/trim if it's string, and ignore empty fields
+    // Trim and lowercase the key as well to handle CSV spacing/casing differences
+    const normalizedKey = String(key).trim().toLowerCase();
     if (data[key] !== null && data[key] !== undefined && data[key] !== '') {
-      normalizedObj[key] = typeof data[key] === 'string' ? data[key].trim().toLowerCase() : data[key];
+      normalizedObj[normalizedKey] = String(data[key]).trim().toLowerCase();
     }
   });
 
-  return JSON.stringify(normalizedObj);
+  // Sort the final normalized object keys to ensure consistent JSON stringification
+  const finalSortedKeys = Object.keys(normalizedObj).sort();
+  const finalObj = {};
+  finalSortedKeys.forEach(k => finalObj[k] = normalizedObj[k]);
+
+  return JSON.stringify(finalObj);
 };
 
 /**
